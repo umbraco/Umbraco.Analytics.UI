@@ -6,8 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- `uaui-data-table`: new CSS custom property `--uaui-table-header-wrap`. Set it to `wrap` to let column header labels wrap at spaces when the columns are short of room, so long or translated labels don't squeeze a text column. The default, `nowrap`, keeps today's one-line headers.
+
 ### Fixed
 
+- `uaui-text-cell` and `uaui-link-cell`: in a table with many columns, the text column no longer shrinks until names break mid-word ("Feedbac / k Survey"). Text and link columns now keep a minimum width of about 12 characters and wrap between words; long URLs still wrap. The table scrolls sideways sooner when it can't fit. Nothing to do.
 - `uaui-kpi-tile`: a value too wide to sit beside the icon, such as "DKK 36,125.50" in a 240px tile, no longer spills out of the tile. The icon moves above the value instead, and a value too wide even then is cut with "…". Nothing to do.
 
 ## [19.0.0] - TBC
