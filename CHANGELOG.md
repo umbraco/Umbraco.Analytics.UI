@@ -6,20 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-### Added
-
-- `uaui-data-table`: new CSS custom property `--uaui-table-header-wrap`. Set it to `wrap` to let column header labels wrap at spaces when the columns are short of room, so long or translated labels don't squeeze a text column. The default, `nowrap`, keeps today's one-line headers.
-
-### Changed
-
-- Needs Umbraco CMS 19.0.0 or later. The RCs allowed 19.0.0-beta1 and up. The npm peer `@umbraco-cms/backoffice` is now `^19.0.0`. Nothing to do on a site that runs CMS 19.0.0.
-
-### Fixed
-
-- `uaui-text-cell` and `uaui-link-cell`: in a table with many columns, the text column no longer shrinks until names break mid-word ("Feedbac / k Survey"). Text and link columns now keep a minimum width of about 12 characters and wrap between words; long URLs still wrap. The table scrolls sideways sooner when it can't fit. Nothing to do.
-- `uaui-kpi-tile`: a value too wide to sit beside the icon, such as "DKK 36,125.50" in a 240px tile, no longer spills out of the tile. The icon moves above the value instead, and a value too wide even then is cut with "…". Nothing to do.
-
-## [19.0.0] - TBC
+## [19.0.0] - 2026-12-09
 
 The first release, for Umbraco CMS 19.
 
@@ -38,13 +25,17 @@ The first release, for Umbraco CMS 19.
 - `now` on `uaui-time-series-chart`: a date or a date and time. Labelled "Now" by hour and "Today" otherwise. `incomplete-from` is also read as a moment.
 - `today` and `yesterday` presets for `uaui-date-range`, not in the default list. Add them to `presets`.
 - A one-day range reads as one date ("Nov 5, 2026").
+- `uaui-data-table`: new CSS custom property `--uaui-table-header-wrap`. Set it to `wrap` to let column header labels wrap at spaces when the columns are short of room, so long or translated labels don't squeeze a text column. The default, `nowrap`, keeps today's one-line headers.
 
 ### Changed
 
 - Breaking, for anyone on a prerelease build: `today` on `uaui-time-series-chart` is now `now`, and `uauiDateBuckets`, `UauiDateBucket` and `UauiDateBucketsOptions` are now `uauiBucketsFor`, `UauiBucket` and `UauiBucketsForOptions`. A bucket also has an `end`.
 - `uaui-time-series-chart` fills its x-axis with every period of `range` (by `group-by` and `week-start`), so a period with no point keeps its slot. Lines and compare lines break where a period has no point, and a lone value shows as a dot. Leave a point out for a period with no value (a rate or an average) and send 0 for counts. Without `range` the axis is the points' dates, as before.
 - Hovering any period of `uaui-time-series-chart`, or any category of `uaui-category-chart`, empty or not, shows the tooltip. It lists every shown series and says "No data" for one with no value there. The hidden table of `uaui-time-series-chart` and `uaui-category-chart` reads "No data" for an empty cell instead of a blank.
+- Needs Umbraco CMS 19.0.0 or later. The RCs allowed 19.0.0-beta1 and up. The npm peer `@umbraco-cms/backoffice` is now `^19.0.0`. Nothing to do on a site that runs CMS 19.0.0.
 
 ### Fixed
 
 - `uaui-time-series-chart`: the dots of the complete part of a line that also has an unfinished part (`incomplete-from`) now have the same rim width as on a line with none.
+- `uaui-text-cell` and `uaui-link-cell`: in a table with many columns, the text column no longer shrinks until names break mid-word ("Feedbac / k Survey"). Text and link columns now keep a minimum width of about 12 characters and wrap between words; long URLs still wrap. The table scrolls sideways sooner when it can't fit. Nothing to do.
+- `uaui-kpi-tile`: a value too wide to sit beside the icon, such as "DKK 36,125.50" in a 240px tile, no longer spills out of the tile. The icon moves above the value instead, and a value too wide even then is cut with "…". Nothing to do.
