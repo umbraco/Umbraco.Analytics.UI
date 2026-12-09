@@ -10,6 +10,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - `uaui-data-table`: new CSS custom property `--uaui-table-header-wrap`. Set it to `wrap` to let column header labels wrap at spaces when the columns are short of room, so long or translated labels don't squeeze a text column. The default, `nowrap`, keeps today's one-line headers.
 
+### Changed
+
+- Needs Umbraco CMS 19.0.0 or later. The RCs allowed 19.0.0-beta1 and up. The npm peer `@umbraco-cms/backoffice` is now `^19.0.0`. Nothing to do on a site that runs CMS 19.0.0.
+
 ### Fixed
 
 - `uaui-text-cell` and `uaui-link-cell`: in a table with many columns, the text column no longer shrinks until names break mid-word ("Feedbac / k Survey"). Text and link columns now keep a minimum width of about 12 characters and wrap between words; long URLs still wrap. The table scrolls sideways sooner when it can't fit. Nothing to do.
