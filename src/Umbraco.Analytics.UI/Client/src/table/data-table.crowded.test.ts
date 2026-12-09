@@ -78,11 +78,11 @@ function lineTops(node: Text, start = 0, end = node.length): number {
     return new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size;
 }
 
-/** Words in the first column that were broken across two lines. */
+/** Words in the first column that were broken across two lines. A hyphen ends a word: "sign-" and "up" may go on two lines. */
 function brokenWords(el: Element): string[] {
     const cells = shadow(el).querySelectorAll("uui-table-row:not(.column-toolbar) uui-table-cell:first-child");
     return [...cells].flatMap((cell) =>
-        textNodes(cell).flatMap((text) => [...(text.textContent ?? "").matchAll(/\S+/g)].filter((m) => lineTops(text, m.index!, m.index! + m[0].length) > 1).map((m) => m[0])),
+        textNodes(cell).flatMap((text) => [...(text.textContent ?? "").matchAll(/[^\s-]+-?/g)].filter((m) => lineTops(text, m.index!, m.index! + m[0].length) > 1).map((m) => m[0])),
     );
 }
 
@@ -94,20 +94,42 @@ function wrappedHeaders(el: Element): string[] {
 const scroller = (el: Element) => shadow(el).querySelector<HTMLElement>(".scroll")!;
 const firstColumnWidth = (el: Element) => shadow(el).querySelector("uui-table-head-cell")!.getBoundingClientRect().width;
 
+/**
+ * How wide the columns get with one-line headers and every column at its narrowest, in this browser and its fonts.
+ * Widths in px would pass or fail with the fonts installed: Linux CI fits the Forms table in 1144px.
+ */
+async function narrowestWidth(): Promise<number> {
+    const { el } = await renderTable(100);
+    return scroller(el).scrollWidth;
+}
+
+/** A width the one-line headers don't fit in, so the table is crowded in every browser. */
+async function crowdedWidth(): Promise<number> {
+    return (await narrowestWidth()) - 80;
+}
+
 describe("Feature: a crowded table keeps words whole", () => {
-    describe("Scenario: nine columns in 1144px, as on the Forms overview", () => {
+    describe("Scenario: nine columns with less room than their one-line headers need, as on the Forms overview", () => {
+        it("keeps the form name column at least 12 characters wide", async () => {
+            const { el } = await renderTable(await crowdedWidth());
+            const cell = shadow(el).querySelector("uui-table-row:not(.column-toolbar) uaui-link-cell")!;
+            const floor = parseFloat(getComputedStyle(cell).minWidth);
+            expect(floor).toBeGreaterThan(0);
+            expect(cell.getBoundingClientRect().width).toBeGreaterThanOrEqual(floor - 0.5);
+        });
+
         it("breaks no form name inside a word", async () => {
-            const { el } = await renderTable(1144);
+            const { el } = await renderTable(await crowdedWidth());
             expect(brokenWords(el)).toEqual([]);
         });
 
         it("keeps every header on one line", async () => {
-            const { el } = await renderTable(1144);
+            const { el } = await renderTable(await crowdedWidth());
             expect(wrappedHeaders(el)).toEqual([]);
         });
 
         it("has no accessibility violations", async () => {
-            const { host } = await renderTable(1144);
+            const { host } = await renderTable(await crowdedWidth());
             expect(await axeRun(host)).toHaveNoViolations();
         });
     });
@@ -122,33 +144,33 @@ describe("Feature: a crowded table keeps words whole", () => {
 });
 
 describe("Feature: --uaui-table-header-wrap lets header labels wrap", () => {
-    describe("Scenario: set to wrap, in the crowded table", () => {
+    describe("Scenario: set to wrap, in a crowded table", () => {
         it("wraps some header labels", async () => {
-            const { el } = await renderTable(1144, "--uaui-table-header-wrap: wrap");
+            const { el } = await renderTable(await crowdedWidth(), "--uaui-table-header-wrap: wrap");
             expect(wrappedHeaders(el).length).toBeGreaterThan(0);
         });
 
         it("gives the form name column more width than one-line headers leave it", async () => {
-            const { el: oneLine } = await renderTable(1144);
-            const { el: wrapping } = await renderTable(1144, "--uaui-table-header-wrap: wrap");
+            const { el: oneLine } = await renderTable(await crowdedWidth());
+            const { el: wrapping } = await renderTable(await crowdedWidth(), "--uaui-table-header-wrap: wrap");
             expect(firstColumnWidth(wrapping)).toBeGreaterThan(firstColumnWidth(oneLine));
         });
 
         it("needs less sideways scrolling than one-line headers", async () => {
-            const { el: oneLine } = await renderTable(900);
-            const { el: wrapping } = await renderTable(900, "--uaui-table-header-wrap: wrap");
+            const { el: oneLine } = await renderTable(await crowdedWidth());
+            const { el: wrapping } = await renderTable(await crowdedWidth(), "--uaui-table-header-wrap: wrap");
             expect(scroller(wrapping).scrollWidth).toBeLessThan(scroller(oneLine).scrollWidth);
         });
 
         it("has no accessibility violations", async () => {
-            const { host } = await renderTable(1144, "--uaui-table-header-wrap: wrap");
+            const { host } = await renderTable(await crowdedWidth(), "--uaui-table-header-wrap: wrap");
             expect(await axeRun(host)).toHaveNoViolations();
         });
     });
 
     describe("Scenario: set to wrap, with room for every label", () => {
         it("keeps every header on one line", async () => {
-            const { el } = await renderTable(1600, "--uaui-table-header-wrap: wrap");
+            const { el } = await renderTable(2 * (await narrowestWidth()), "--uaui-table-header-wrap: wrap");
             expect(wrappedHeaders(el)).toEqual([]);
         });
     });
