@@ -98,7 +98,7 @@ Uses the shared `umbraco/Umbraco.Build` pipeline (`azure-pipelines.yml`), run by
 
 To publish a nightly or prerelease build from any branch: Run pipeline, pick the branch, set **Prerelease** to `nightly` or `prerelease` and **Release** to `skip`. Both packages go to the MyGet `umbraconightly` or `umbracoprereleases` feed (NuGet and npm).
 
-Not set up yet, needed before the first public release: an npmjs.org service connection (`NPM`), a release approval environment and the Dependency-Track variable group for SBOM uploads. See the TODO in `azure-pipelines.yml`.
+Not set up yet: a release approval environment and the Dependency-Track variable group for SBOM uploads. See the TODO in `azure-pipelines.yml`.
 
 The template runs the root `package.json` `ci:*` scripts to install, build and pack the client. A `ClientTests` stage then runs lint, the browser tests in Chromium, Firefox and WebKit, and a Storybook build. Publishing waits for it to pass.
 
