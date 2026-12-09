@@ -112,6 +112,43 @@ export const Narrow: Story = {
         </div>`,
 };
 
+const formsNumber = (key: string, label: string): UauiTableColumn => ({ key, label, elementName: UAUI_TABLE_CELL.number, align: "end" });
+const formsColumns: UauiTableColumn[] = [
+    { key: "name", label: "Form", elementName: UAUI_TABLE_CELL.link, meta: { hrefKey: "href" } },
+    formsNumber("submissions", "Submissions"),
+    formsNumber("unique", "Unique members"),
+    formsNumber("conversion", "Conversion rate"),
+    formsNumber("abandoned", "Abandoned"),
+    formsNumber("completion", "Completion"),
+    formsNumber("workflow", "Workflow errors"),
+    formsNumber("retention", "Retention (days)"),
+    formsNumber("files", "Uploaded files"),
+];
+const formsRows = ["Feedback Survey", "Contact us", "Newsletter sign-up", "Event registration form", "Job application"].map((name, i) => ({
+    name,
+    href: "#",
+    submissions: 1200 + i,
+    unique: 800 + i,
+    conversion: 42,
+    abandoned: 12,
+    completion: 95,
+    workflow: 3,
+    retention: 365,
+    files: 18,
+}));
+const renderCrowded = (wrap: boolean) =>
+    html`<div style="width: 1000px">
+        <uui-box headline="Forms" style="--uui-box-default-padding: 0">
+            <uaui-data-table label="Forms" style=${wrap ? "--uaui-table-header-wrap: wrap" : ""} .columns=${formsColumns} .rows=${formsRows}></uaui-data-table>
+        </uui-box>
+    </div>`;
+
+/** Many columns in a 1000px wrapper. Headers stay on one line, and a text or link column never gets narrower than about 12 characters, so names wrap between words. What still doesn't fit scrolls sideways. */
+export const Crowded: Story = { render: () => renderCrowded(false) };
+
+/** The same table with `--uaui-table-header-wrap: wrap`: header labels wrap at spaces when the columns are short of room, so the form names get the width instead. With room to spare, labels stay on one line. */
+export const CrowdedWrapHeaders: Story = { render: () => renderCrowded(true) };
+
 /** Compare rows matched by `row-key`: a small change badge follows each share value. A row with no match, or a compare value of zero, has no badge. */
 export const CompareBadges: Story = {
     name: "Compare badges",

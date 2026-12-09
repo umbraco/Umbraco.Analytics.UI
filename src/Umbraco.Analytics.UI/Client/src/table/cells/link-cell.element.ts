@@ -47,6 +47,8 @@ export class UauiLinkCellElement extends UauiLitElement implements UauiTableCell
     static override styles: CSSResultGroup = css`
         :host {
             display: block;
+            /* The table breaks cell text anywhere (for long URLs), so without a floor a crowded table squeezes this column until words break mid-word. */
+            min-width: 12ch;
         }
 
         a {

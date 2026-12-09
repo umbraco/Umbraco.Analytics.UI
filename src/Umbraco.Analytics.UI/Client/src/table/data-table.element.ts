@@ -167,6 +167,7 @@ export const UauiDataTableElementBase = UauiLoadStateMixin(UauiLitElement);
  * @slot toolbar-start - Content for the first column's cell in the row above the column headings, whatever that column's key, such as a search box. It shows before `toolbar-[key]` content for the same column, and a column keyed `start` shares this cell rather than having its own. The row shows when this has content.
  * @slot toolbar-[key] - Content for the row above the column headings, in the cell of the column whose `key` follows `toolbar-`, such as a `uaui-stat` over a number column. The row shows when any of these has content.
  * @slot footer - Content below the rows, on the left of the pager, such as an "updated" note. The footer shows whenever this has content, even while loading, and pads itself with `--uaui-table-padding`. An empty plain element (no element children, only whitespace) counts as no content, so a `role="status"` live region can stay slotted, hidden until it has text.
+ * @cssprop --uaui-table-header-wrap - Whether column header labels may wrap onto more lines: `nowrap` (the default) or `wrap`. With `wrap`, a label only wraps when the columns are short of room, at spaces, so it gives width to a text column instead of squeezing it.
  * @cssprop --uaui-table-padding - Padding of the toolbar and footer sections, as a CSS `padding` value. Defaults to `12px 24px`. The loading bar ignores it and spans the full width at the top edge.
  * @cssprop --uaui-series-1 - Bar colour of the first share column. Also `--uaui-series-2` to `--uaui-series-8` for the other slots.
  * @cssprop --uaui-tint-neutral - Colour of the track behind a share bar.
@@ -768,7 +769,9 @@ export class UauiDataTableElement extends UauiDataTableElementBase {
                 letter-spacing: 0.6px;
                 text-transform: uppercase;
                 color: var(--uui-color-text-alt);
+                /* One line by default. A product can let labels wrap, so long or translated labels don't take width from a text column. */
                 white-space: nowrap;
+                text-wrap-mode: var(--uaui-table-header-wrap, nowrap);
             }
 
             uui-table-cell {
